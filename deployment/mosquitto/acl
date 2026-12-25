@@ -1,0 +1,17 @@
+# Behörigheter i MQTT-brokern för SSRMS.
+# Installeras som /etc/mosquitto/ssrms/acl. Ladda om med: sudo systemctl reload mosquitto
+#
+# Princip: varje nod loggar in med sitt nod-id som användarnamn (%u) och
+# får bara skriva till sina egna ämnen. En nod kan alltså inte låtsas vara
+# en annan nod, och ingen nod kan ändra gränsvärdena.
+
+# Gäller alla inloggade klienter. %u ersätts med användarnamnet.
+pattern write ssrms/v1/%u/telemetry
+pattern write ssrms/v1/%u/status
+pattern read ssrms/v1/config/thresholds
+
+# Servern läser allt från noderna och publicerar gränsvärden.
+user ssrms-backend
+topic read ssrms/v1/+/telemetry
+topic read ssrms/v1/+/status
+topic readwrite ssrms/v1/config/thresholds

@@ -1,0 +1,33 @@
+[Unit]
+Description=SSRMS backend (Smart Server Room Monitoring System)
+Documentation=https://github.com/sherryberry001/smart-server-room-monitoring
+After=network-online.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+Type=simple
+User=ssrms
+Group=ssrms
+WorkingDirectory=/opt/ssrms/backend
+EnvironmentFile=/etc/ssrms/ssrms.env
+ExecStart=/opt/ssrms/.venv/bin/python -m ssrms
+# Startar om automatiskt vid krasch, till exempel efter ett strömavbrott
+# där SD-kortet var långsamt att komma igång.
+Restart=on-failure
+RestartSec=5
+
+# Härdning: tjänsten får bara skriva i sin datakatalog.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/ssrms
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target
