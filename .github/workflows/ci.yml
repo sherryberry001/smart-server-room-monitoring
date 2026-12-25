@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Kodgranskning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff (fel och stil)
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Firmware kompilerar för MicroPython
+        run: |
+          for f in firmware/*.py firmware/lib/ssrms_node/*.py; do
+            mpy-cross -o /tmp/out.mpy "$f"
+          done
+      - name: Shellcheck
+        run: shellcheck deployment/*.sh tests/integration/*.sh
+
+  test:
+    name: Tester (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 är versionen i Raspberry Pi OS Bookworm.
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Starta MQTT-brokers
+        run: |
+          docker run -d --rm --name mqtt-open -p 18830:1883 eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf
+          tests/integration/start_acl_broker.sh 18831
+      - name: Kör alla tester
+        env:
+          SSRMS_TEST_MQTT_HOST: localhost
+          SSRMS_TEST_MQTT_PORT: "18830"
+          SSRMS_TEST_ACL_HOST: localhost
+          SSRMS_TEST_ACL_PORT: "18831"
+        run: pytest -v --junitxml=test-results.xml
+      - name: Spara testresultat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testresultat-python-${{ matrix.python }}
+          path: test-results.xml
