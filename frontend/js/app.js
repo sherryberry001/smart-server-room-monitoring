@@ -348,6 +348,12 @@ async function loadHistory() {
   }
 }
 
+// Högsta värdet under larmet för höga gränser, lägsta för låga.
+function peakText(a) {
+  const unit = { temp_c: "°C", rh_pct: "%" }[a.metric];
+  return unit && a.peak_value != null ? `${num(a.peak_value, 1)} ${unit}` : "–";
+}
+
 function renderHistory() {
   const rows = state.history || [];
   if (!rows.length) {
@@ -359,7 +365,7 @@ function renderHistory() {
     h(
       "table",
       {},
-      h("thead", {}, h("tr", {}, ["Larmades", "Nod", "Typ", "Nivå", "Meddelande", "Status", "Kvitterat"].map((t) => h("th", { text: t })))),
+      h("thead", {}, h("tr", {}, ["Larmades", "Nod", "Typ", "Nivå", "Meddelande", "Värsta värde", "Status", "Kvitterat"].map((t) => h("th", { text: t })))),
       h(
         "tbody",
         {},
@@ -372,6 +378,7 @@ function renderHistory() {
             h("td", { text: METRIC_LABEL[a.metric] || a.metric }),
             h("td", {}, pill(SEVERITY_PILL[a.severity], a.severity_label)),
             h("td", { text: a.message }),
+            h("td", { class: "num", text: peakText(a) }),
             h("td", { text: a.active ? "Aktivt" : `Återställt ${fmt.dateTime(a.cleared_at)}` }),
             h("td", { text: a.acked_at ? `${a.acked_by}, ${fmt.dateTime(a.acked_at)}` : "–" }),
           ),
