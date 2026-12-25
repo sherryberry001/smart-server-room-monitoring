@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Serverrum · SSRMS</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <noscript>Dashboarden kräver JavaScript.</noscript>
+
+  <div id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card card" novalidate>
+      <div class="brand brand-large">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Serverrum</h1>
+          <p class="muted">Smart Server Room Monitoring System</p>
+        </div>
+      </div>
+      <label class="field">
+        <span>Användarnamn</span>
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field">
+        <span>Lösenord</span>
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">Logga in</button>
+      <p class="muted small">Efter fem misslyckade försök spärras inloggningen i fem minuter.</p>
+    </form>
+  </div>
+
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <strong>Serverrum</strong>
+          <span class="muted small">SSRMS</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="conn-pill" class="pill pill-unknown" role="status"></span>
+        <button id="theme-toggle" class="btn btn-ghost" type="button"></button>
+        <span id="user-label" class="muted small user-label"></span>
+        <button id="logout" class="btn btn-ghost" type="button">Logga ut</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Vyer">
+      <button type="button" class="tab" data-tab="overview" aria-current="page">Översikt</button>
+      <button type="button" class="tab" data-tab="alarms">Larmhistorik</button>
+      <button type="button" class="tab" data-tab="sensors">Sensorer</button>
+      <button type="button" class="tab" data-tab="settings">Inställningar</button>
+    </nav>
+
+    <div id="sim-banner" class="banner banner-sim" hidden>
+      <strong>Simulerad data visas.</strong>
+      <span>Noder märkta SIMULERAD kommer från simulatorn och inte från riktiga sensorer.</span>
+    </div>
+
+    <main class="main">
+      <section id="tab-overview" class="tab-panel">
+        <div class="overview-grid">
+          <article id="room-card" class="card room-card" aria-live="polite"></article>
+          <div id="node-cards" class="node-cards"></div>
+        </div>
+
+        <article class="card">
+          <header class="card-head">
+            <h2>Aktiva larm</h2>
+            <span id="active-count" class="count"></span>
+          </header>
+          <div id="active-alarms"></div>
+        </article>
+
+        <article class="card">
+          <header class="card-head card-head-wrap">
+            <h2>Historik</h2>
+            <div class="filters">
+              <div id="range-buttons" class="segmented" role="group" aria-label="Tidsintervall">
+                <button type="button" data-range="1h">1 h</button>
+                <button type="button" data-range="6h">6 h</button>
+                <button type="button" data-range="24h">24 h</button>
+                <button type="button" data-range="7d">7 d</button>
+                <button type="button" data-range="30d">30 d</button>
+              </div>
+              <label class="visually-hidden" for="node-filter">Nod</label>
+              <select id="node-filter" class="select">
+                <option value="">Alla noder</option>
+              </select>
+            </div>
+          </header>
+          <div id="chart-legend" class="legend"></div>
+          <div class="chart-block">
+            <h3>Temperatur <span class="muted">(°C, medelvärde per intervall)</span></h3>
+            <div id="chart-temp" class="chart"></div>
+          </div>
+          <div class="chart-block">
+            <h3>Luftfuktighet <span class="muted">(%, medelvärde per intervall)</span></h3>
+            <div id="chart-rh" class="chart"></div>
+          </div>
+          <p class="muted small">Streckade linjer är larmgränser. Avbrott i en linje betyder att data saknas för den perioden.</p>
+          <details class="table-view">
+            <summary>Visa som tabell</summary>
+            <div id="chart-table" class="table-wrap"></div>
+          </details>
+        </article>
+      </section>
+
+      <section id="tab-alarms" class="tab-panel" hidden>
+        <article class="card">
+          <header class="card-head">
+            <h2>Larmhistorik</h2>
+            <span class="muted small">De senaste 200 larmen</span>
+          </header>
+          <div id="alarm-history" class="table-wrap"></div>
+        </article>
+      </section>
+
+      <section id="tab-sensors" class="tab-panel" hidden>
+        <article class="card">
+          <header class="card-head">
+            <h2>Sensornoder</h2>
+          </header>
+          <div id="sensor-table" class="table-wrap"></div>
+          <dl class="legend-list small">
+            <div><dt>Online</dt><dd>Noden är ansluten och har skickat data inom tidsgränsen.</dd></div>
+            <div><dt>Okänd</dt><dd>Ingen data inom tidsgränsen. Senaste värdet visas inte som aktuellt.</dd></div>
+            <div><dt>Frånkopplad</dt><dd>Brokern har skickat nodens Last Will, alltså tappade noden anslutningen.</dd></div>
+            <div><dt>Tappade meddelanden</dt><dd>Luckor i nodens sekvensnummer.</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="tab-settings" class="tab-panel" hidden>
+        <article class="card">
+          <header class="card-head">
+            <h2>Larmgränser</h2>
+          </header>
+          <form id="threshold-form" class="threshold-form" novalidate></form>
+        </article>
+        <article id="audit-card" class="card" hidden>
+          <header class="card-head">
+            <h2>Ändringslogg</h2>
+            <span class="muted small">Inloggningar och ändringar, senaste 30</span>
+          </header>
+          <div id="audit-log" class="table-wrap"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer muted small">
+      <span>Smart Server Room Monitoring System</span>
+      <span>API-dokumentation finns på <a href="/api/docs">/api/docs</a></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

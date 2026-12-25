@@ -127,6 +127,12 @@ def test_säkerhetshuvuden(client):
     assert "frame-ancestors 'none'" in r.headers["content-security-policy"]
 
 
+def test_dashboarden_serveras(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "Serverrum" in r.text
+
+
 def test_websocket_kräver_inloggning(client):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("/api/ws") as ws:
