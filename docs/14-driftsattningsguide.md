@@ -83,6 +83,17 @@ Teams väntar sig ett Adaptive Card, så flödet måste läsa `text` ur
 
 Avisering kräver att Pi:n når internet. Övervakningen i övrigt fungerar utan.
 
+## Exportera mätvärden
+
+I dashboarden under *Historik*: välj period och nod och klicka *Ladda ner CSV*.
+Filen har en rad per mätvärde med kolumnerna `tid_utc`, `nod`, `simulerad`,
+`temperatur_c`, `luftfuktighet_pct` och `daggpunkt_c`. Tiden är UTC (Sverige är
+en eller två timmar före). Decimaler skrivs med punkt och fälten skiljs med komma.
+I Excel öppnar du filen via *Data*, *Från text/CSV*, så tolkas den rätt.
+
+Samma fil går att hämta med skript: `GET /api/readings.csv?range=7d&node_id=rack-01`
+(kräver inloggning).
+
 ## Säkerhetskopiering
 
 ```bash

@@ -225,6 +225,7 @@ på `/api/docs` när `SSRMS_API_DOCS=true`.
 | `GET /api/nodes` | läsare | Alla noder med status |
 | `DELETE /api/nodes/{id}` | administratör | Ta bort nod (inte mätvärden) |
 | `GET /api/readings?range=24h&node_id=` | läsare | Mätvärden grupperade per tidsintervall |
+| `GET /api/readings.csv?range=24h&node_id=` | läsare | Alla enskilda mätvärden som CSV-fil (tid i UTC, daggpunkt med) |
 | `GET /api/alarms?state=&limit=` | läsare | Larmhistorik |
 | `POST /api/alarms/{id}/ack` | tekniker | Kvittera larm |
 | `GET /api/thresholds` | läsare | Gränsvärden |
@@ -257,7 +258,7 @@ SQLite i WAL-läge, en fil.
 |---|---|
 | `readings` | node_id, ts, temp_c, rh_pct, simulated. Index på (node_id, ts) och ts. |
 | `nodes` | senaste status per nod, för att visa noder direkt efter omstart |
-| `alarms` | alla larm, aktiva och historiska |
+| `alarms` | alla larm, aktiva och historiska, med nuvarande och högsta nivå |
 | `settings` | gränsvärden, med vem som ändrade och när |
 | `users` | användarnamn, scrypt-hash, roll |
 | `audit_log` | ändringslogg |

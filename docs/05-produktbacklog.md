@@ -37,8 +37,11 @@ sprintens slut.
 | 24 | US-20 | Larm i Teams via webhook | FR-15 | 2 | 3 | Prototyp |
 | 25 | US-22 | Ändringslogg över vem som gjort vad | NFR-09 | 2 | 3 | Prototyp |
 | 26 | US-28 | Krypterad MQTT (TLS) mellan nod och server | NFR-01 | 5 | Ej planerad | Förberett, ej provat |
-| 27 | US-26 | Export av mätvärden till CSV | FR-18 | 2 | Ej planerad | Nej |
-| 28 | US-27 | Daggpunkt i dashboarden | FR-19 | 1 | Ej planerad | Nej |
+| 27 | US-26 | Export av mätvärden till CSV | FR-18 | 2 | Ej planerad | Prototyp |
+| 28 | US-27 | Daggpunkt i dashboarden | FR-19 | 1 | Ej planerad | Prototyp |
+
+US-26 och US-27 är Could-krav som inte ingår i sprintarna men som finns byggda i prototypen, eftersom de var små.
+Beställaren avgör om de ska vara med i leveransen.
 
 Summa planerat: sprint 1 cirka 26 punkter, sprint 2 cirka 37, sprint 3 cirka 21.
 Sprint 2 är tyngst. Om gruppen inte hinner flyttas US-17 och US-18 till sprint 3

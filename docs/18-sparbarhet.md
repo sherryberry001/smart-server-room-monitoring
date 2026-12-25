@@ -19,7 +19,7 @@ flowchart LR
 | FR-05 Grafer | US-10 | 2 | `storage.query_series`, `GET /api/readings`, `frontend/js/chart.js` | AT-06, AT-11, MT-01 | Prototyp | README |
 | FR-06 Gränsvärden | US-14 | 2 | `domain.Thresholds`, `service.set_thresholds`, `PUT /api/thresholds`, `logic.parse_thresholds` | AT-02, AT-08, AT-16 | Prototyp | Överlämning: gränsvärden |
 | FR-07 Larm med hysteres | US-05, US-11, US-12 | 1, 2 | `alarms.py` (`classify`, `AlarmEngine`) | AT-03, AT-04, HW-08 | Prototyp | Felsökning: larm |
-| FR-08 Larmhistorik och kvittering | US-16 | 2 | `GET /api/alarms`, `POST /api/alarms/{id}/ack`, `app.js` | AT-04, AT-11 | Prototyp | README |
+| FR-08 Larmhistorik och kvittering | US-16 | 2 | `GET /api/alarms`, `POST /api/alarms/{id}/ack`, `Alarm.peak_severity`, `app.js` | AT-04, AT-11, AT-22 | Prototyp | README |
 | FR-09 Statuslampa | US-03 | 1 | `logic.led_pattern`, `hw.RgbLed` | AT-13, AT-14, HW-02 | Prototyp | Felsökning: lysdioden |
 | FR-10 Frånkopplade noder | US-13 | 2 | `nodes.py` (`NodeInfo.state`), `service._sync_node_state`, Last Will i `app.py` | AT-05, AT-16, HW-04 | Prototyp | Felsökning: noden |
 | FR-11 Återanslutning | US-04, US-15 | 1, 2 | `logic.Backoff`, `mqtt_bridge.py`, `connectSocket` i `app.js` | AT-12, AT-14, HW-03 | Prototyp | Felsökning |
@@ -29,8 +29,8 @@ flowchart LR
 | FR-15 Webhook | US-20 | 3 | `notify.py` | AT-19, MT-05 | Prototyp | Driftsättning: avisering |
 | FR-16 Sensorstatus | US-05, US-17 | 1, 2 | `nodes.py` (sekvensluckor, omstarter), `app.js` | AT-05, MT-01 | Prototyp | Felsökning: saknade meddelanden |
 | FR-17 Hälsokontroll | US-21 | 3 | `GET /api/health` | AT-11 | Prototyp | Driftsättning: övervaka övervakningen |
-| FR-18 CSV-export | US-26 | ej planerad | | | Ej påbörjad | |
-| FR-19 Daggpunkt | US-27 | ej planerad | | | Ej påbörjad | |
+| FR-18 CSV-export | US-26 | ej planerad | `GET /api/readings.csv`, `storage.iter_readings`, `updateCsvLink` i `app.js` | AT-20, MT-06 | Prototyp | Driftsättning: exportera mätvärden |
+| FR-19 Daggpunkt | US-27 | ej planerad | `domain.dew_point_c`, `NodeInfo.to_dict`, nodkorten i `app.js` | AT-21, MT-01 | Prototyp | README |
 | NFR-01 Säkerhet | US-06, US-19, US-28 | 1, 3 | `auth.py`, säkerhetsmellanlagret i `api.py`, `deployment/mosquitto/acl`, `config.validate`, `.gitignore` | AT-09, AT-10, AT-17, AT-18 | Prototyp, TLS ej provat | Driftsättning: HTTPS, TLS |
 | NFR-02 Tillförlitlighet | US-21 | 3 | `Restart=on-failure` i systemd, `AlarmEngine.load_active`, väntetid i `service.py` | AT-04, AT-08, HW-05 | Delvis | Felsökning |
 | NFR-03 Prestanda | US-11, US-15 | 2 | mätintervall 10 s, `query_series` | HW-07, HW-08 | Ej verifierat | |

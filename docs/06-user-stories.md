@@ -161,8 +161,9 @@ Som tekniker vill jag se tidigare larm och kunna kvittera aktiva larm så att an
 - Larmhistoriken visar nod, orsak, nivå, start, slut och värsta värde under larmet.
 - En tekniker eller administratör kan kvittera. Läsare kan inte.
 - Kvitteringen visar vem och när. Om larmet blir värre tas kvitteringen bort.
+- Historiken visar den högsta nivån larmet har nått, även om det har gått ner till varning innan det återställdes.
 
-Test: AT-04, AT-09, AT-11. Krav: FR-08.
+Test: AT-04, AT-09, AT-11, AT-22. Krav: FR-08.
 
 ### US-17 Sensorstatus
 Som tekniker vill jag se status för varje sensor så att jag kan felsöka utan att gå till rummet.
@@ -242,13 +243,28 @@ Som Maria vill jag få en överlämning med felsökningsguide så att vi kan anv
 
 Test: Granskning vid sprint review 3. Krav: NFR-06.
 
-## Inte planerade
+## Utanför sprintplanen
+
+US-26 och US-27 är Could-krav som finns byggda i prototypen. US-28 är förberedd men inte provad.
 
 ### US-26 CSV-export (Could)
 Som Maria vill jag kunna ladda ner mätvärden som CSV så att jag kan visa dem för försäkringsbolaget.
 
+- Under *Historik* finns en knapp som laddar ner mätvärdena för vald period och nod.
+- Filen har en rad per mätvärde med tid i UTC, nod, om värdet är simulerat, temperatur, luftfuktighet och daggpunkt.
+- Alla inloggade användare kan exportera. Utan inloggning får man inget.
+- En export av 30 dygn hindrar inte att nya mätvärden tas emot.
+
+Test: AT-20, MT-06. Krav: FR-18.
+
 ### US-27 Daggpunkt (Could)
 Som tekniker vill jag se daggpunkten så att jag vet om det finns risk för kondens.
+
+- Varje nodkort visar daggpunkten under temperatur och luftfuktighet.
+- Daggpunkten visas inte när noden är frånkopplad eller har sensorfel, eftersom värdena då inte är aktuella.
+- Beräkningen stämmer med referenstabeller för daggpunkt, till exempel 9,3 °C vid 20 °C och 50 % RH.
+
+Test: AT-21, MT-01. Krav: FR-19.
 
 ### US-28 Krypterad MQTT (Should, ej planerad)
 Som tekniker vill jag att trafiken mellan noder och server är krypterad så att lösenord inte går i klartext på nätet.

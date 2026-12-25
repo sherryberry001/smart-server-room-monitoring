@@ -12,12 +12,22 @@ som faktiskt är testat.
 
 ![Dashboardens översikt i mörkt läge, med simulerade sensorer](docs/img/dashboard-oversikt.jpg)
 
+Kort inspelning av dashboarden mot simulatorn (all data är simulerad):
+
+![Rundtur i dashboarden: inloggning, larm, kvittering, larmhistorik, sensorer](docs/img/ssrms-demo.gif)
+
+Fler bilder, tagna mot simulatorn (all data är simulerad, ingen hårdvara):
+[larmhistorik med högsta nivå](docs/img/larmhistorik.jpg),
+[sensorer](docs/img/sensorer.jpg) och
+[översikt med daggpunkt och CSV-knapp](docs/img/oversikt.jpg).
+
 *Bilden visar simulerad data. Simulerade noder är märkta SIMULERAD i dashboarden.*
 
 ## Vad systemet gör
 
 - Mäter temperatur och relativ luftfuktighet var tionde sekund per nod (DHT22).
-- Visar aktuellt läge, rumsstatus, grafer över 1 timme till 30 dagar och sensorstatus.
+- Visar aktuellt läge, rumsstatus, daggpunkt, grafer över 1 timme till 30 dagar och sensorstatus.
+- Exporterar mätvärdena som CSV för vald period och nod.
 - Larmar på varning och kritisk nivå, både för höga och låga värden, med hysteres
   så att larm inte slår av och på kring en gräns.
 - Larmar när en nod tappar kontakten eller när sensorn slutar svara.

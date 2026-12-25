@@ -17,7 +17,7 @@ Målet bestäms av gruppen och beställaren på sprintplaneringen.
 US-11, US-13, US-09, US-10, US-12, US-14, US-15, US-16, US-17, US-18 (cirka 37 story points enligt [05-produktbacklog.md](../05-produktbacklog.md)).
 
 - Sprinten är tyngst. Om tiden inte räcker flyttas US-17 och US-18 till sprint 3.
-- Ta ställning till iakttagelse O-01 (högsta larmnivån i historiken).
+- Kontrollera i dashboarden att iakttagelse O-01 är rättad (högsta larmnivån i historiken).
 - Hårdvarutester: HW-08.
 
 ## Genomförande

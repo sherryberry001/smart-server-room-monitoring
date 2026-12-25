@@ -58,14 +58,13 @@ Listan uppdateras i sprint 3.
 - Avisering kräver internet. Det finns ingen SMS-avisering.
 - Lösenord går okrypterat på nätet tills HTTPS och TLS för MQTT är
   uppsatta. Båda är förberedda men inte provade.
-- Larmhistoriken visar den senaste nivån, inte den högsta (iakttagelse O-01).
 - [Resultat från hårdvarutesterna HW-01 till HW-10]
 
 ## Förslag på nästa steg
 
 1. Sätt upp HTTPS och TLS för MQTT (US-28).
 2. Flytta säkerhetskopiorna automatiskt till företagets NAS.
-3. CSV-export till försäkringsbolaget (US-26), om behovet finns kvar.
+3. Mer i CSV-exporten, till exempel val av egna datum i stället för fasta perioder.
 4. Fler sensorer: vattenläckage under AC:n, dörrkontakt.
 5. Övervaka `/api/health` från företagets befintliga övervakning.
 

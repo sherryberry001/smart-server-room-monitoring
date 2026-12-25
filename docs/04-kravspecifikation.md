@@ -31,7 +31,7 @@ hårdvara eller godkänt av beställaren.
 | FR-05 | Dashboarden visar historiska grafer för temperatur och luftfuktighet över valbar period: 1 h, 6 h, 24 h, 7 dygn, 30 dygn. Gränsvärdena syns i graferna. | Must | AT-06, AT-11, MT-01 | Prototyp |
 | FR-06 | En administratör kan ändra gränsvärden för varning och kritisk nivå, högt och lågt, för båda storheterna, samt hysteres. Ogiltiga värden avvisas med förklaring. Nya värden når noderna utan omstart. | Must | AT-02, AT-08, AT-16 | Prototyp |
 | FR-07 | Servern skapar larm automatiskt när ett värde passerar en gräns, höjer nivån från varning till kritisk och återställer larmet när värdet är normalt igen. Hysteres hindrar att larm slås av och på när värdet ligger nära en gräns. Sensorfel ger eget larm. | Must | AT-03, AT-04, HW-08 | Prototyp |
-| FR-08 | Aktiva larm och larmhistorik visas i dashboarden. En tekniker kan kvittera ett larm. Kvitteringen visar vem och när. | Should | AT-04, AT-11 | Prototyp |
+| FR-08 | Aktiva larm och larmhistorik visas i dashboarden. Historiken visar den högsta nivån varje larm har nått, även om det sedan gått ner till varning. En tekniker kan kvittera ett larm. Kvitteringen visar vem och när. | Should | AT-04, AT-11, AT-22 | Prototyp |
 | FR-09 | Varje nod visar status med en RGB-lysdiod: grönt OK, gult varning, rött kritiskt, lila sensorfel, blinkande när kontakten med servern saknas, blått vid uppstart. | Must | AT-13, AT-14, HW-02 | Prototyp |
 | FR-10 | Servern upptäcker frånkopplade noder: direkt via MQTT Last Will när anslutningen bryts, och efter tidsgränsen (standard 60 s) när ingen data kommer. Noden visas då som *Frånkopplad* eller *Okänd* och ett larm skapas. Gamla värden visas inte som aktuella. | Must | AT-05, AT-16, HW-04 | Prototyp |
 | FR-11 | Noder, backend och dashboard återansluter automatiskt efter avbrott i Wi-Fi, MQTT eller WebSocket, med växande väntetid mellan försöken. | Must | AT-14, AT-12, HW-03 | Prototyp |
@@ -41,8 +41,8 @@ hårdvara eller godkänt av beställaren.
 | FR-15 | Larm kan skickas vidare till ett externt system via webhook (Teams-arbetsflöde, Slack eller ntfy). | Should | AT-19, MT-05 | Prototyp |
 | FR-16 | Dashboarden visar status per sensor: senaste kontakt, signalstyrka, firmwareversion, upptid, antal saknade meddelanden och omstarter. | Should | AT-05, MT-01 | Prototyp |
 | FR-17 | Servern har en öppen hälsokontroll som visar om den kör och om MQTT är anslutet, för extern övervakning. | Could | AT-11 | Prototyp |
-| FR-18 | Mätvärden kan exporteras som CSV för en vald period. | Could | | Ej påbörjad |
-| FR-19 | Dashboarden visar daggpunkt beräknad från temperatur och luftfuktighet. | Could | | Ej påbörjad |
+| FR-18 | Mätvärden kan exporteras som CSV för en vald period och nod. Filen innehåller varje enskilt mätvärde med tid i UTC, nod, om värdet är simulerat, temperatur, luftfuktighet och daggpunkt. | Could | AT-20, MT-06 | Prototyp |
+| FR-19 | Dashboarden visar daggpunkt beräknad från temperatur och luftfuktighet (Magnus-formeln). Daggpunkten visas bara när noden ger aktuella värden. | Could | AT-21, MT-01 | Prototyp |
 
 ## Icke-funktionella krav
 
@@ -84,3 +84,4 @@ Testfallen (AT, MT, HW) beskrivs i [11-testplan.md](11-testplan.md).
 | Datum | Ändring | Skäl | Beslutat av |
 |---|---|---|---|
 | 2026-12-25 | Första utkast | Förberedelse före kursstart | Shehryar Hassan |
+| 2026-12-25 | FR-18 och FR-19 byggda som prototyp. FR-08 preciserad: historiken visar högsta nivå. | Rättning av iakttagelse O-01 och komplettering av Could-kraven | Shehryar Hassan |

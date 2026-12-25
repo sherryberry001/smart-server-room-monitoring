@@ -94,9 +94,49 @@ Gjorda i Chrome mot backend på den egna datorn, med `simulate.py --nodes 3`
 
 | Id | Iakttagelse | Förslag |
 |---|---|---|
-| O-01 | Ett larm som var kritiskt och gick ner till varning innan det återställdes visas som VARNING i historiken. Kolumnen *Värsta värde* visar 35,2 °C, så det går att se, men nivån är missvisande. | Spara den högsta nivån larmet nått och visa den i historiken. Kräver en ny kolumn i tabellen `alarms`. |
+| O-01 | **Rättad i omgång 0b.** Ett larm som var kritiskt och gick ner till varning innan det återställdes visas som VARNING i historiken. Kolumnen *Värsta värde* visar 35,2 °C, så det går att se, men nivån är missvisande. | Spara den högsta nivån larmet nått och visa den i historiken. Kräver en ny kolumn i tabellen `alarms`. |
 | O-02 | Sensorstatusen räknar saknade meddelanden när backend har startats om, eftersom meddelanden som skickades medan den var nere försvinner (QoS 0 utan sparad session). | Beteendet är rätt men bör förklaras i felsökningsguiden. Gjort. |
 | O-03 | Testklienten i Starlette varnar för att `httpx` ska bytas ut i en kommande version. | Varningen är filtrerad i `pyproject.toml`. Följ upp när Starlette tar bort stödet. |
+
+---
+
+## Omgång 0b: tillägg efter prototypen, 2026-12-25
+
+Efter omgång 0 byggdes tre saker: högsta larmnivå i larmhistoriken (rättning av
+O-01), export av mätvärden som CSV (FR-18) och daggpunkt (FR-19). Testerna
+skrevs och kördes av AI-verktyget Claude Code på Shehryar Hassans dator.
+Ingen riktig hårdvara användes, all data i de manuella testerna var simulerad.
+
+### Automatiska tester
+
+Körda på Python 3.13.11 (miljö A) mot de två brokrarna från omgång 0.
+Python 3.11 i Docker kördes inte om efter tilläggen. GitHub Actions har inte
+körts på ändringarna eftersom de inte är pushade.
+
+| Id | Nytt i omgången | Resultat |
+|---|---|---|
+| AT-20 | CSV-export: inloggning krävs, rubrikrad, filter på nod och period, simulerad data märkt, ogiltig period ger 422 | Godkänt |
+| AT-21 | Daggpunkt mot referensvärden (20 °C/50 % ger 9,3 och 25 °C/60 % ger 16,7), saknat värde ger inget svar | Godkänt |
+| AT-22 | Högsta larmnivå sparas, överlever omstart av databasen och gammal databas (version 1) migreras | Godkänt |
+
+Totalt 189 tester, 189 godkända, 0 överhoppade. `ruff check .` utan
+anmärkningar och `ruff format --check .` utan ändringar (75 filer, siffran är
+högre än i omgång 0 eftersom ruff även formaterar kodblock i markdown).
+
+### Manuella tester
+
+Chrome mot backend på den egna datorn, `simulate.py --nodes 4`.
+
+| Id | Resultat | Kommentar |
+|---|---|---|
+| MT-01 | Godkänt | Inloggning, översikt med daggpunkt på nodkorten, rumsstatus VARNING, larm i realtid, kvittering, larmhistorik med kolumnen *Högsta nivå* (ett larm som var kritiskt och nu är varning visar KRITISK med noteringen "nu varning"), sensorer, inställningar, ljust och mörkt läge. |
+| MT-06 | Delvis | Knappen *Ladda ner CSV* syns och filen hämtades med curl som läsare (200, rätt rubrikrad, 66 rader för en nod och en timme). Filen är inte öppnad i Excel eller något kalkylprogram. |
+
+Skärmbilder från körningen finns i `docs/img/`.
+
+### Läget för O-01
+
+Rättad och verifierad i AT-22 och MT-01.
 
 ---
 

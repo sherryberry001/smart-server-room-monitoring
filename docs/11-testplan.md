@@ -53,6 +53,9 @@ som meningar så att de går att läsa som en specifikation.
 | AT-17 | Brokerns inloggning och ACL | `integration/test_broker_acl.py` | NFR-01 |
 | AT-18 | Statisk kontroll | `ruff check`, `ruff format --check`, `mpy-cross` på all firmware, `shellcheck` på skripten | NFR-06 |
 | AT-19 | Avisering via webhook | `backend/test_notify.py`, mot en lokal HTTP-server | FR-15 |
+| AT-20 | CSV-export | `backend/test_api.py`: `test_csv_export_*`; `backend/test_storage.py`: `test_export_läser_alla_mätvärden_i_ordning_över_flera_omgångar` | FR-18 |
+| AT-21 | Daggpunkt | `backend/test_domain.py`: `test_daggpunkt_*` (referensvärden ur tabeller); `backend/test_nodes.py`; `backend/test_api.py` | FR-19 |
+| AT-22 | Högsta larmnivå och uppgradering av gammal databas | `backend/test_alarms.py`: `test_larmet_minns_den_högsta_nivån_det_nått`; `backend/test_storage.py`: `test_databas_från_version_1_*` | FR-08 |
 
 ## Manuella testfall
 
@@ -63,6 +66,7 @@ som meningar så att de går att läsa som en specifikation.
 | MT-03 | Ljust och mörkt läge | Byt läge med knappen. Ladda om. | Läget byts, graferna ritas om med rätt färger, valet finns kvar efter omladdning |
 | MT-04 | Bortfall och återkomst | Kör simulatorn med en nod i scenariot `bortfall` | Noden blir Frånkopplad, larm skapas, noden blir Online och larmet återställs när den kommer tillbaka |
 | MT-05 | Webhook mot riktig tjänst | Sätt `SSRMS_WEBHOOK_URL` till ett ntfy-ämne eller ett Teams-arbetsflöde. Skapa ett larm med simulatorn. | Meddelande kommer fram med nod, nivå, värde och gräns |
+| MT-06 | CSV-export | Välj 1 h och en nod under *Historik*, klicka *Ladda ner CSV*. Öppna filen i en texteditor och i Excel (importguiden). | Rubrikrad och en rad per mätvärde. Kolumner och värden stämmer med dashboardens tabellvy. |
 
 ## Hårdvarutester
 
