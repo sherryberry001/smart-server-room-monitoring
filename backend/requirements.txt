@@ -1,0 +1,6 @@
+# Körberoenden för backend. Testade versioner står i docs/12-testprotokoll.md.
+fastapi>=0.115,<1.0
+uvicorn>=0.30,<1.0
+# Krävs för att uvicorn ska klara WebSocket (realtidsuppdateringen).
+websockets>=12
+paho-mqtt>=2.1,<3.0

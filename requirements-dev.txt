@@ -1,0 +1,6 @@
+-r backend/requirements.txt
+pytest>=8
+httpx>=0.27
+ruff>=0.6
+# Kompilerar firmware med MicroPythons kompilator för att hitta syntax som inte fungerar på Picon.
+mpy-cross>=1.24
