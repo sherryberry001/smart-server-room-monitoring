@@ -62,3 +62,14 @@ def test_återställd_nod_har_ingen_gammal_mqtt_status(clock):
     reg2 = NodeRegistry(60, clock)
     reg2.restore(info)
     assert reg2.get("rack-01").mqtt_status is None
+
+
+def test_nodens_data_innehåller_daggpunkt(clock):
+    reg = NodeRegistry(60, clock)
+    info = reg.observe_reading(Reading("rack-01", clock(), 25.0, 60.0, 1, 10, -60, "0.1.0", False, True))
+    assert info.to_dict(clock(), 60)["dew_point_c"] == 16.7
+    # En nod som aldrig har skickat värden har ingen daggpunkt.
+    assert (
+        NodeRegistry(60, clock).observe_status("rack-02", "online", clock(), False).to_dict(clock(), 60)["dew_point_c"]
+        is None
+    )

@@ -11,23 +11,26 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import csv
+import io
 import logging
 import secrets
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__
 from .auth import DUMMY_HASH, ROLE_LABELS, LoginThrottle, SessionSigner, has_role, verify_password
 from .config import Settings
-from .domain import ThresholdError
+from .domain import ThresholdError, dew_point_c
 from .notify import WebhookNotifier
 from .service import MonitorService
 from .storage import Storage
@@ -258,6 +261,48 @@ def create_app(
             "columns": ["t", "temp_avg", "temp_max", "rh_avg", "rh_max"],
             "series": storage.query_series(start, end, bucket, node_id),
         }
+
+    @app.get("/api/readings.csv")
+    def readings_csv(
+        range_: str = Query("24h", alias="range"),
+        node_id: str | None = Query(None, max_length=32),
+        user: User = Depends(current_user),
+    ) -> StreamingResponse:
+        """Alla mätvärden i perioden som CSV, ett värde per rad (ingen medelvärdesbildning).
+
+        Tid anges i UTC enligt ISO 8601, decimaler med punkt och fält åtskilda
+        med komma, så att filen går att läsa av Python, R och Excel med importguiden.
+        """
+        if range_ not in RANGES:
+            raise HTTPException(status_code=422, detail=f"range måste vara en av {', '.join(RANGES)}")
+        end = service.clock()
+        start = end - RANGES[range_]
+
+        def rows() -> Iterator[str]:
+            buffer = io.StringIO()
+            writer = csv.writer(buffer, lineterminator="\r\n")
+
+            def flush() -> str:
+                text = buffer.getvalue()
+                buffer.seek(0)
+                buffer.truncate()
+                return text
+
+            writer.writerow(["tid_utc", "nod", "simulerad", "temperatur_c", "luftfuktighet_pct", "daggpunkt_c"])
+            yield flush()
+            for n, (ts, node, simulated, temp, rh) in enumerate(storage.iter_readings(start, end, node_id), 1):
+                stamp = datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+                writer.writerow([stamp, node, "ja" if simulated else "nej", temp, rh, dew_point_c(temp, rh)])
+                if n % 500 == 0:
+                    yield flush()
+            yield flush()
+
+        filename = f"matvarden-{range_}" + (f"-{node_id}" if node_id else "")
+        return StreamingResponse(
+            rows(),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}.csv"'},
+        )
 
     @app.get("/api/alarms")
     def alarms(

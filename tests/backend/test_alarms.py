@@ -111,3 +111,31 @@ def test_aktiva_larm_laddas_om_efter_omstart():
     second.load_active([alarm])
     # Samma läge ska inte skapa ett nytt larm efter omstart.
     assert second.evaluate_reading(reading(28.5, ts=10)) == []
+
+
+def test_larmet_minns_den_högsta_nivån_det_nått():
+    """Iakttagelse O-01: ett larm som gått från kritiskt till varning ska visa kritiskt som högsta nivå."""
+    engine = AlarmEngine(T)
+    alarm = engine.evaluate_reading(reading(28.0, ts=0))[0].alarm
+    assert (alarm.severity, alarm.peak_severity) == (Severity.WARNING, Severity.WARNING)
+
+    engine.evaluate_reading(reading(33.0, ts=10))
+    assert (alarm.severity, alarm.peak_severity) == (Severity.CRITICAL, Severity.CRITICAL)
+
+    engine.evaluate_reading(reading(30.0, ts=20))
+    assert alarm.severity == Severity.WARNING
+    assert alarm.peak_severity == Severity.CRITICAL
+
+    cleared = engine.evaluate_reading(reading(25.0, ts=30))[0].alarm
+    assert cleared.peak_severity == Severity.CRITICAL
+    data = cleared.to_dict()
+    assert data["peak_severity"] == "critical"
+    assert data["peak_severity_label"] == "KRITISK"
+    assert data["severity"] == "warning"
+
+
+def test_larm_som_aldrig_eskalerat_har_samma_högsta_nivå_som_nivå():
+    engine = AlarmEngine(T)
+    alarm = engine.evaluate_reading(reading(28.0, ts=0))[0].alarm
+    cleared = engine.evaluate_reading(reading(25.0, ts=10))[0].alarm
+    assert cleared.peak_severity == alarm.severity == Severity.WARNING

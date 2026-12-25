@@ -64,3 +64,67 @@ def test_användare(storage):
     assert storage.get_user("anna")["role"] == "viewer"
     assert storage.delete_user("anna") is True
     assert storage.get_user("anna") is None
+
+
+def test_högsta_nivån_sparas_och_läses_tillbaka(storage):
+    alarm = Alarm("rack-01", "temp_c", Severity.WARNING, "high", "Varning", 10.0, 10.0, peak_severity=Severity.CRITICAL)
+    storage.save_alarm(alarm)
+    loaded = storage.get_alarm(alarm.id)
+    assert loaded.severity == Severity.WARNING
+    assert loaded.peak_severity == Severity.CRITICAL
+
+
+def test_databas_från_version_1_får_högsta_nivå_när_den_öppnas(tmp_path):
+    """En databas som skapades före kolumnen peak_severity ska uppdateras utan dataförlust."""
+    import sqlite3
+
+    path = tmp_path / "gammal.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE alarms (
+            id INTEGER PRIMARY KEY, node_id TEXT NOT NULL, metric TEXT NOT NULL, severity TEXT NOT NULL,
+            side TEXT, message TEXT NOT NULL, raised_at REAL NOT NULL, updated_at REAL NOT NULL,
+            cleared_at REAL, acked_at REAL, acked_by TEXT, peak_value REAL, simulated INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT INTEGER_PLACEHOLDER
+        """.replace(
+            "INSERT INTEGER_PLACEHOLDER",
+            "INSERT INTO alarms (node_id, metric, severity, side, message, raised_at, updated_at, peak_value) "
+            "VALUES ('rack-01', 'temp_c', 'critical', 'high', 'Gammalt larm', 1.0, 2.0, 33.5);",
+        )
+    )
+    conn.commit()
+    conn.close()
+
+    from ssrms.storage import Storage
+
+    storage = Storage(path)
+    try:
+        (alarm,) = storage.list_alarms()
+        assert alarm.message == "Gammalt larm"
+        assert alarm.peak_value == 33.5
+        assert alarm.peak_severity == Severity.CRITICAL
+    finally:
+        storage.close()
+
+
+def test_export_läser_alla_mätvärden_i_ordning_över_flera_omgångar(storage):
+    info = NodeInfo("rack-01")
+    other = NodeInfo("rack-02")
+    for ts in range(0, 50):
+        storage.record(info, reading(ts, 20.0 + ts / 10))
+    # Flera rader med samma tidsstämpel får inte tappas bort mellan omgångarna.
+    for _ in range(3):
+        storage.record(other, reading(25, 30.0, node="rack-02"))
+
+    rows = list(storage.iter_readings(10, 40, chunk=7))
+    assert [r[0] for r in rows] == sorted(r[0] for r in rows)
+    assert len(rows) == (31 + 3)
+    assert rows[0][0] == 10
+    assert rows[-1][0] == 40
+
+    only_rack02 = list(storage.iter_readings(0, 100, "rack-02", chunk=2))
+    assert len(only_rack02) == 3
+    assert {r[1] for r in only_rack02} == {"rack-02"}
+    assert list(storage.iter_readings(1000, 2000)) == []

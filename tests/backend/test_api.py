@@ -157,3 +157,48 @@ def test_admin_tar_bort_tyst_nod(client, service, clock):
     clock.advance(120)
     assert client.delete("/api/nodes/rack-01").status_code == 200
     assert client.delete("/api/nodes/rack-01").status_code == 404
+
+
+def test_csv_export_kräver_inloggning(client):
+    assert client.get("/api/readings.csv").status_code == 401
+
+
+def test_csv_export_innehåller_alla_mätvärden_med_daggpunkt(client, service, clock):
+    for i in range(3):
+        service.handle_telemetry("rack-01", telemetry(25.0, rh=60.0, seq=i + 1))
+        clock.advance(10)
+    service.handle_telemetry("rack-02", telemetry(21.0, rh=40.0, seq=1))
+    login(client, "lasare")  # även läsare får exportera
+
+    response = client.get("/api/readings.csv", params={"range": "1h"})
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert response.headers["content-disposition"] == 'attachment; filename="matvarden-1h.csv"'
+    lines = response.text.splitlines()
+    assert lines[0] == "tid_utc,nod,simulerad,temperatur_c,luftfuktighet_pct,daggpunkt_c"
+    assert len(lines) == 1 + 4
+    assert lines[1].split(",")[1:] == ["rack-01", "nej", "25.0", "60.0", "16.7"]
+    assert lines[1].split(",")[0].endswith("Z")
+
+    only = client.get("/api/readings.csv", params={"range": "1h", "node_id": "rack-02"}).text.splitlines()
+    assert len(only) == 2 and only[1].split(",")[1] == "rack-02"
+    assert client.get("/api/readings.csv", params={"range": "1år"}).status_code == 422
+
+
+def test_csv_export_markerar_simulerad_data(client, service):
+    service.handle_telemetry("sim-01", telemetry(22.0, sim=True))
+    login(client, "lasare")
+    rows = client.get("/api/readings.csv").text.splitlines()
+    assert rows[1].split(",")[1:3] == ["sim-01", "ja"]
+
+
+def test_noder_och_larm_har_daggpunkt_och_högsta_nivå(client, service, clock):
+    service.handle_telemetry("rack-01", telemetry(33.0, rh=50.0, seq=1))
+    clock.advance(10)
+    service.handle_telemetry("rack-01", telemetry(28.0, rh=50.0, seq=2))
+    login(client, "lasare")
+    node = client.get("/api/nodes").json()[0]
+    assert node["dew_point_c"] == 16.6  # 28 °C och 50 % RH, handräknat med Magnus-formeln
+    (alarm,) = client.get("/api/alarms", params={"state": "active"}).json()
+    assert alarm["severity"] == "warning"
+    assert alarm["peak_severity"] == "critical"

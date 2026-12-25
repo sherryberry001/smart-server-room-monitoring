@@ -14,6 +14,7 @@ import json
 import sqlite3
 import threading
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from .alarms import Alarm
 from .domain import Reading, Severity
 from .nodes import NodeInfo
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS nodes (
@@ -62,7 +63,8 @@ CREATE TABLE IF NOT EXISTS alarms (
     acked_at REAL,
     acked_by TEXT,
     peak_value REAL,
-    simulated INTEGER NOT NULL DEFAULT 0
+    simulated INTEGER NOT NULL DEFAULT 0,
+    peak_severity TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_alarms_active ON alarms (cleared_at);
 CREATE TABLE IF NOT EXISTS settings (
@@ -117,8 +119,18 @@ class Storage:
                 self._conn.execute("PRAGMA journal_mode=WAL")
                 self._conn.execute("PRAGMA synchronous=NORMAL")
             self._conn.executescript(SCHEMA)
+            self._migrate()
             self._conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
             self._conn.commit()
+
+    def _migrate(self) -> None:
+        """Uppdaterar en databas som skapades av en äldre version."""
+        columns = {row["name"] for row in self._conn.execute("PRAGMA table_info(alarms)")}
+        if "peak_severity" not in columns:
+            # Version 1 sparade bara nuvarande nivå. För gamla larm är den
+            # också det bästa vi vet om högsta nivån.
+            self._conn.execute("ALTER TABLE alarms ADD COLUMN peak_severity TEXT")
+            self._conn.execute("UPDATE alarms SET peak_severity = severity")
 
     def close(self) -> None:
         with self._lock:
@@ -193,6 +205,34 @@ class Storage:
             series.setdefault(row[0], []).append(point)
         return series
 
+    def iter_readings(
+        self, start: float, end: float, node_id: str | None = None, chunk: int = 2000
+    ) -> Iterator[tuple[float, str, bool, float | None, float | None]]:
+        """Alla mätvärden i perioden i tidsordning, för export.
+
+        Läser i omgångar och släpper databaslåset mellan dem, så att en stor
+        export inte stoppar mottagningen av nya mätvärden.
+        """
+        # (ts, id) > (start, -1) betyder alla rader från och med start.
+        last_ts, last_id = start, -1
+        while True:
+            sql = (
+                "SELECT id, ts, node_id, simulated, temp_c, rh_pct FROM readings "
+                "WHERE ts <= :end AND (ts > :ts OR (ts = :ts AND id > :id))"
+            )
+            params: dict[str, Any] = {"end": end, "ts": last_ts, "id": last_id, "n": chunk}
+            if node_id:
+                sql += " AND node_id = :node"
+                params["node"] = node_id
+            sql += " ORDER BY ts, id LIMIT :n"
+            with self._lock:
+                rows = self._conn.execute(sql, params).fetchall()
+            for row in rows:
+                yield row["ts"], row["node_id"], bool(row["simulated"]), row["temp_c"], row["rh_pct"]
+            if len(rows) < chunk:
+                return
+            last_id, last_ts = rows[-1]["id"], rows[-1]["ts"]
+
     def count_readings(self) -> int:
         with self._lock:
             return int(self._conn.execute("SELECT COUNT(*) FROM readings").fetchone()[0])
@@ -218,20 +258,22 @@ class Storage:
             alarm.acked_by,
             alarm.peak_value,
             int(alarm.simulated),
+            alarm.peak_severity.key,
         )
         with self._lock, self._conn:
             if alarm.id is None:
                 cur = self._conn.execute(
                     "INSERT INTO alarms (node_id, metric, severity, side, message, raised_at, updated_at, "
-                    "cleared_at, acked_at, acked_by, peak_value, simulated) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "cleared_at, acked_at, acked_by, peak_value, simulated, peak_severity) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     values,
                 )
                 alarm.id = cur.lastrowid
             else:
                 self._conn.execute(
                     "UPDATE alarms SET node_id=?, metric=?, severity=?, side=?, message=?, raised_at=?, "
-                    "updated_at=?, cleared_at=?, acked_at=?, acked_by=?, peak_value=?, simulated=? WHERE id=?",
+                    "updated_at=?, cleared_at=?, acked_at=?, acked_by=?, peak_value=?, simulated=?, "
+                    "peak_severity=? WHERE id=?",
                     values + (alarm.id,),
                 )
         return alarm
@@ -240,6 +282,7 @@ class Storage:
     def _alarm(row: sqlite3.Row) -> Alarm:
         data = dict(row)
         data["severity"] = Severity.from_key(data["severity"])
+        data["peak_severity"] = Severity.from_key(data["peak_severity"] or data["severity"].key)
         data["simulated"] = bool(data["simulated"])
         return Alarm(**data)
 

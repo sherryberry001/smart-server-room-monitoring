@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum
 from typing import Any
 
-from .domain import Reading
+from .domain import Reading, dew_point_c
 
 
 class NodeState(str, Enum):
@@ -64,6 +64,7 @@ class NodeInfo:
         data["state_label"] = state.label_sv
         # Gamla värden visas inte som aktuella när noden inte svarar.
         data["values_current"] = state == NodeState.ONLINE and self.sensor_ok
+        data["dew_point_c"] = dew_point_c(self.last_temp_c, self.last_rh_pct)
         return data
 
 

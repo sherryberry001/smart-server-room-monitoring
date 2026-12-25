@@ -21,6 +21,10 @@ METRIC_UNITS = {"temp_c": "°C", "rh_pct": "%"}
 VALUE_LIMITS = {"temp_c": (-40.0, 80.0), "rh_pct": (0.0, 100.0)}
 MAX_HYSTERESIS = {"temp_c": 5.0, "rh_pct": 10.0}
 
+# Konstanter i Magnus-formeln för daggpunkt, giltiga för -45 till 60 °C.
+MAGNUS_A = 17.62
+MAGNUS_B = 243.12
+
 NODE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 RESERVED_NODE_IDS = {"config"}
 SIMULATED_PREFIX = "sim-"
@@ -66,6 +70,20 @@ class Reading:
     simulated: bool
     sensor_ok: bool
     error: str | None = None
+
+
+def dew_point_c(temp_c: float | None, rh_pct: float | None) -> float | None:
+    """Daggpunkten i °C enligt Magnus-formeln, eller None utan giltiga värden.
+
+    Daggpunkten är temperaturen där luften blir mättad och vatten kondenserar.
+    Ligger en yta, till exempel en kall kylbatterislang, under daggpunkten
+    bildas kondens. Luftfuktighet under 1 % räknas som 1 % så att logaritmen
+    går att beräkna.
+    """
+    if temp_c is None or rh_pct is None:
+        return None
+    gamma = math.log(max(rh_pct, 1.0) / 100.0) + MAGNUS_A * temp_c / (MAGNUS_B + temp_c)
+    return round(MAGNUS_B * gamma / (MAGNUS_A - gamma), 1)
 
 
 def validate_node_id(node_id: str) -> str:

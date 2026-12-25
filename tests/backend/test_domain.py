@@ -4,7 +4,7 @@ import json
 
 import pytest
 from helpers import telemetry
-from ssrms.domain import PayloadError, ThresholdError, Thresholds, parse_telemetry
+from ssrms.domain import PayloadError, ThresholdError, Thresholds, dew_point_c, parse_telemetry
 
 
 def test_giltig_telemetri_tolkas():
@@ -91,3 +91,22 @@ def test_ogiltiga_gransvarden_avvisas(mutate):
     mutate(data)
     with pytest.raises(ThresholdError):
         Thresholds.from_dict(data)
+
+
+@pytest.mark.parametrize(
+    "temp, rh, expected",
+    [
+        (20.0, 50.0, 9.3),  # värden ur vanliga daggpunktstabeller
+        (25.0, 60.0, 16.7),
+        (30.0, 70.0, 23.9),
+        (22.5, 100.0, 22.5),  # mättad luft: daggpunkten är lika med temperaturen
+    ],
+)
+def test_daggpunkt_stämmer_med_referensvärden(temp, rh, expected):
+    assert dew_point_c(temp, rh) == expected
+
+
+def test_daggpunkt_klarar_noll_procent_och_saknade_värden():
+    assert dew_point_c(22.0, 0.0) == dew_point_c(22.0, 1.0)
+    assert dew_point_c(None, 40.0) is None
+    assert dew_point_c(22.0, None) is None

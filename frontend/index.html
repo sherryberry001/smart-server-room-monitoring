@@ -94,6 +94,7 @@
               <select id="node-filter" class="select">
                 <option value="">Alla noder</option>
               </select>
+              <a id="csv-link" class="btn btn-small" href="/api/readings.csv" download>Ladda ner CSV</a>
             </div>
           </header>
           <div id="chart-legend" class="legend"></div>
@@ -105,7 +106,7 @@
             <h3>Luftfuktighet <span class="muted">(%, medelvärde per intervall)</span></h3>
             <div id="chart-rh" class="chart"></div>
           </div>
-          <p class="muted small">Streckade linjer är larmgränser. Avbrott i en linje betyder att data saknas för den perioden.</p>
+          <p class="muted small">Streckade linjer är larmgränser. Avbrott i en linje betyder att data saknas för den perioden. CSV-filen innehåller alla enskilda mätvärden för vald period och nod, med daggpunkt, och tid i UTC.</p>
           <details class="table-view">
             <summary>Visa som tabell</summary>
             <div id="chart-table" class="table-wrap"></div>

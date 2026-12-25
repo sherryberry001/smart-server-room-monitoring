@@ -83,6 +83,13 @@ class Alarm:
     acked_by: str | None = None
     peak_value: float | None = None
     simulated: bool = False
+    # Högsta nivån larmet har nått. severity är nivån just nu och kan sjunka
+    # från kritisk till varning innan larmet återställs.
+    peak_severity: Severity | None = None
+
+    def __post_init__(self) -> None:
+        if self.peak_severity is None:
+            self.peak_severity = self.severity
 
     @property
     def active(self) -> bool:
@@ -95,6 +102,8 @@ class Alarm:
             "metric": self.metric,
             "severity": self.severity.key,
             "severity_label": self.severity.label_sv,
+            "peak_severity": self.peak_severity.key,
+            "peak_severity_label": self.peak_severity.label_sv,
             "side": self.side,
             "message": self.message,
             "raised_at": self.raised_at,
@@ -216,6 +225,7 @@ class AlarmEngine:
             return AlarmChange("raised", alarm)
         kind = "escalated" if level.severity > current.severity else "deescalated"
         current.severity = level.severity
+        current.peak_severity = max(current.peak_severity, level.severity)
         current.updated_at = now
         current.message = metric_message(metric, level, value, t)
         if kind == "escalated":

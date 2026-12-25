@@ -264,6 +264,9 @@ function renderNodes() {
           valueBlock(n.last_temp_c, "°C", "Temperatur", current),
           valueBlock(n.last_rh_pct, "%", "Luftfuktighet", current),
         ),
+        current && n.dew_point_c != null
+          ? h("div", { class: "node-dew muted small", text: `Daggpunkt ${num(n.dew_point_c, 1)} °C` })
+          : null,
         !n.sensor_ok ? pill("pill-warning", "Sensorfel") : null,
         lastKnown,
         h(
@@ -348,6 +351,13 @@ async function loadHistory() {
   }
 }
 
+// Nedladdningslänken följer valt intervall och vald nod.
+function updateCsvLink() {
+  const params = new URLSearchParams({ range: state.range });
+  if (state.nodeFilter) params.set("node_id", state.nodeFilter);
+  $("csv-link").href = `/api/readings.csv?${params}`;
+}
+
 // Högsta värdet under larmet för höga gränser, lägsta för låga.
 function peakText(a) {
   const unit = { temp_c: "°C", rh_pct: "%" }[a.metric];
@@ -365,7 +375,7 @@ function renderHistory() {
     h(
       "table",
       {},
-      h("thead", {}, h("tr", {}, ["Larmades", "Nod", "Typ", "Nivå", "Meddelande", "Värsta värde", "Status", "Kvitterat"].map((t) => h("th", { text: t })))),
+      h("thead", {}, h("tr", {}, ["Larmades", "Nod", "Typ", "Högsta nivå", "Meddelande", "Värsta värde", "Status", "Kvitterat"].map((t) => h("th", { text: t })))),
       h(
         "tbody",
         {},
@@ -376,7 +386,14 @@ function renderHistory() {
             h("td", { text: fmt.dateTime(a.raised_at) }),
             h("td", {}, a.node_id, a.simulated ? [" ", simBadge()] : null),
             h("td", { text: METRIC_LABEL[a.metric] || a.metric }),
-            h("td", {}, pill(SEVERITY_PILL[a.severity], a.severity_label)),
+            h(
+              "td",
+              {},
+              pill(SEVERITY_PILL[a.peak_severity], a.peak_severity_label),
+              a.active && a.severity !== a.peak_severity
+                ? h("div", { class: "muted small", text: `nu ${a.severity_label.toLowerCase()}` })
+                : null,
+            ),
             h("td", { text: a.message }),
             h("td", { class: "num", text: peakText(a) }),
             h("td", { text: a.active ? "Aktivt" : `Återställt ${fmt.dateTime(a.cleared_at)}` }),
@@ -568,13 +585,16 @@ function initCharts() {
     b.addEventListener("click", () => {
       state.range = b.dataset.range;
       localStorage.setItem("ssrms-range", state.range);
+      updateCsvLink();
       mark();
       loadCharts();
     }),
   );
   mark();
+  updateCsvLink();
   $("node-filter").addEventListener("change", (e) => {
     state.nodeFilter = e.target.value;
+    updateCsvLink();
     loadCharts();
   });
 }
