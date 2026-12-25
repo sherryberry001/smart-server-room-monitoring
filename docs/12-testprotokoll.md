@@ -54,7 +54,12 @@ Slutlig körning efter rättningarna nedan. Samma resultat i miljö A och B.
 | AT-18 | `mpy-cross` på alla filer i `firmware/` | Alla kompilerar |
 | AT-18 | `shellcheck` på de fem skalskripten | Inga anmärkningar |
 
-GitHub Actions har inte körts ännu, eftersom repot inte var publicerat vid testtillfället.
+### GitHub Actions
+
+| Körning | Commit | Resultat |
+|---|---|---|
+| [51840463351](https://github.com/sherryberry001/smart-server-room-monitoring/actions/runs/51840463351) | `ecd5a40` | Kodgranskning godkänd. Testjobben stoppade när ACL-brokern skulle startas (A-05). |
+| [51840834752](https://github.com/sherryberry001/smart-server-room-monitoring/actions/runs/51840834752) | `ad1431e` | Godkänt. 174 tester på Python 3.11 och 174 på Python 3.13, inga överhoppade. Kodgranskning godkänd. |
 
 ### Manuella tester
 
@@ -83,6 +88,7 @@ Gjorda i Chrome mot backend på den egna datorn, med `simulate.py --nodes 3`
 | A-02 | MT-01, larmhistoriken | sim-01, som körde normalscenariot, fick korta anslutningslarm vid samma tider som de automatiska testerna kördes. | Simulatorn använde nod-id som MQTT-klient-id. Ett integrationstest startade en egen sim-01 mot samma broker. Brokern kopplade då bort den första klienten och dess Last Will publicerades. Två simulatorer mot samma broker hade gjort samma sak. | Simulatorn får ett unikt klient-id per anslutning. Regressionstest `test_två_simulatorer_med_samma_nod_id_stör_inte_varandra` som misslyckades med den gamla koden och går igenom med den nya. | Rättad |
 | A-03 | MT-01 | Sidan `/api/docs` var tom. | Den strikta säkerhetspolicyn (CSP) stoppade skripten som Swagger UI hämtar. | Policyn sätts inte på `/api/docs`. Dokumentationen kan stängas av med `SSRMS_API_DOCS=false`. | Rättad |
 | A-04 | MT-01 | Aktiva larm visade "för 12 s sedan" utan att räknas upp. | Listan ritades bara om vid nya händelser. | Listan ritas om var femte sekund, som nodkorten. | Rättad |
+| A-05 | GitHub Actions | Skriptet som startar ACL-brokern stoppade med `chmod: Operation not permitted`. | På Linux skapas `passwd` av root i Docker-behållaren och kan inte ändras av CI-användaren. Den tillfälliga katalogen hade rättigheterna 700 så Mosquitto i behållaren inte kunde läsa den. Docker Desktop på Mac döljer båda. | Rättigheterna sätts inne i behållaren och katalogen får 755. | Rättad |
 
 ### Iakttagelser att ta upp i sprint 1
 

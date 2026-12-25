@@ -14,7 +14,7 @@ Risker med värde 6 eller mer följs upp på varje sprintplanering. Kolumnen
 | R-06 | Svag Wi-Fi-signal i serverrummet (metallrack, inga fönster) | 2 | 2 | 4 | Signalstyrkan visas i sensorstatusen. Flytta noden eller sätt en accesspunkt närmare. | Öppen |
 | R-07 | microSD-kortet i Pi Zero 2 W slits ut eller blir korrupt | 2 | 3 | 6 | Nattlig säkerhetskopia (`ssrms-backup`), SQLite i WAL-läge, inga onödiga skrivningar. Rekommendera ett kort av industrikvalitet. | Öppen |
 | R-08 | Lösenord eller nycklar hamnar på GitHub | 2 | 3 | 6 | `.gitignore`, mallar med platshållare, servern startar inte med standardlösenord. Granska varje pull request. Slå på GitHub secret scanning. | Öppen |
-| R-09 | GitHub Actions startar inte på grund av kontots betalinställningar | 2 | 1 | 2 | Testerna går att köra lokalt med samma kommandon. Resultat förs in i testprotokollet. | Öppen |
+| R-09 | GitHub Actions startar inte på grund av kontots betalinställningar | 2 | 1 | 2 | Testerna går att köra lokalt med samma kommandon. Resultat förs in i testprotokollet. | Stängd |
 | R-10 | Beställaren vill ha mer än som hinns (scope creep) | 3 | 2 | 6 | MoSCoW-prioritering, nya önskemål läggs i backloggen och prioriteras vid nästa sprintplanering, inte mitt i en sprint. | Öppen |
 | R-11 | Många falsklarm gör att beställaren slutar bry sig om larmen | 2 | 3 | 6 | Hysteres, väntetid efter serveromstart, enstaka sensorfel ignoreras. Gränser stäms av med beställaren. | Öppen |
 | R-12 | En gruppmedlem blir sjuk eller hoppar av | 2 | 2 | 4 | Allt arbete syns på tavlan och i repot. Ingen del har bara en person som förstår den. | Öppen |
@@ -34,4 +34,5 @@ Risker med värde 6 eller mer följs upp på varje sprintplanering. Kolumnen
 
 | Datum | Risk | Vad hände | Ny bedömning |
 |---|---|---|---|
+| 2026-12-25 | R-09 | Actions startade och gick igenom på det nya repot | Stängd |
 | | | Fylls i under sprintarna | |

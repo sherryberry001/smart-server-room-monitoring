@@ -21,7 +21,7 @@ fick hittas på, och att inga riktiga kunduppgifter fick användas.
 |---|---|
 | Kod | Skrev backend, firmware, dashboard, simulator, installationsskript och automatiska tester |
 | Test | Körde testerna på datorn och i Docker, startade Mosquitto i Docker, provade dashboarden i webbläsaren med simulerad data |
-| Fel | Hittade och rättade felen A-01 till A-04 i testprotokollet |
+| Fel | Hittade och rättade felen A-01 till A-05 i testprotokollet |
 | Dokument | Skrev utkasten i `docs/`, README, mallar och GitHub-mallar |
 | Git | Gjorde de första commitarna i Shehryars namn och skapade repot på GitHub |
 
@@ -38,6 +38,8 @@ allt måste kontrolleras:
   webbläsaren eftersom ett paket saknades (A-01). Felet syntes först vid manuellt test.
 - Ett integrationstest störde den simulator som redan körde, på grund av
   samma MQTT-klient-id (A-02). Det syntes som konstiga larm i larmhistoriken.
+- CI på GitHub stoppade på filrättigheter som Docker Desktop på Mac döljer
+  (A-05). Lokalt hade allt gått igenom.
 - I ett nyskrivet test förväntade sig AI fel skiftläge på en text. Testet
   rättades, inte koden.
 - Utkasten till user stories påstod att inloggningsspärren gällde per
