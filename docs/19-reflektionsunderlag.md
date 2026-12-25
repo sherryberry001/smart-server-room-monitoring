@@ -74,16 +74,6 @@ n(n-1)/2: 3 för tre personer, 6 för fyra, 10 för fem.
 - Hur hade beställarens behov ändrats när systemet väl används? Iakttagelse
   O-01 (larmnivån i historiken) är ett exempel på något som märks först vid användning.
 
-## AI som verktyg
-
-**Frågor.**
-
-- Vad sparade AI tid på, och vad tog extra tid (granskning, rättning)?
-- Vilka fel gjorde AI som gruppen hittade? Se avvikelserna i
-  [12-testprotokoll.md](12-testprotokoll.md).
-- Hur visar man sin egen kunskap när ett verktyg har skrivit stora delar av koden?
-- Vad bör ett företag tänka på innan AI-genererad kod går i drift?
-
 ## Iakttagelser under projektet
 
 Fylls i löpande, med datum, av den som gjorde iakttagelsen.

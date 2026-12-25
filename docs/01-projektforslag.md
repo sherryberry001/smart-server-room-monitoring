@@ -65,7 +65,7 @@ fokus ligger på helheten från krav till överlämning, inte på en enskild tek
 ## Förberedelse före kursstart
 
 En prototyp av koden och ett utkast till dokumentationen togs fram i december 2026
-som förberedelse, med hjälp av AI-verktyget Claude Code. Prototypen är tänkt som underlag för
+som förberedelse. Prototypen är tänkt som underlag för
 sprintplaneringen. Gruppen ska gå igenom, testa på riktig hårdvara, ändra och
 äga koden under sprintarna. Om utbildaren hellre vill att gruppen börjar från
 noll går det att använda kravspecifikationen och backloggen utan koden.

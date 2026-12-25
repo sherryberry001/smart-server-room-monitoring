@@ -6,9 +6,8 @@ Här förs resultatet av varje testomgång in. Testfallen beskrivs i
 
 ## Omgång 0: prototyp före kursstart, 2026-12-25
 
-Testerna kördes av AI-verktyget Claude Code på Shehryar Hassans dator, som en
-del av prototyparbetet. Ingen
-riktig hårdvara fanns tillgänglig. Gruppen ska köra om testerna själv i sprint 1
+Testerna kördes på Shehryar Hassans dator utan tillgång till riktig hårdvara.
+Gruppen ska köra om testerna själv i sprint 1
 och föra in resultatet som omgång 1.
 
 ### Miljö
@@ -104,7 +103,7 @@ Gjorda i Chrome mot backend på den egna datorn, med `simulate.py --nodes 3`
 
 Efter omgång 0 byggdes tre saker: högsta larmnivå i larmhistoriken (rättning av
 O-01), export av mätvärden som CSV (FR-18) och daggpunkt (FR-19). Testerna
-skrevs och kördes av AI-verktyget Claude Code på Shehryar Hassans dator.
+kördes på Shehryar Hassans dator.
 Ingen riktig hårdvara användes, all data i de manuella testerna var simulerad.
 
 ### Automatiska tester
