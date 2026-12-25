@@ -8,7 +8,7 @@ Status: förberedelse. Ska kompletteras med skolans uppstartsmall.
 - [ ] Bestäm projekt: SSRMS (eget projekt) eller kursens förslag
 - [ ] Fyll i skolans uppstartsmall med underlag från [01-projektforslag.md](../01-projektforslag.md)
   och [02-bestallarprofil.md](../02-bestallarprofil.md)
-- [ ] Berätta för utbildaren att det finns en prototyp, se [17-ai-anvandning.md](../17-ai-anvandning.md)
+- [ ] Berätta för utbildaren att det finns en prototyp och hur den togs fram
 - [ ] Bjud in alla i gruppen och utbildaren till GitHub-repot och projekttavlan
 - [ ] Beställ eller hämta ut hårdvara
 

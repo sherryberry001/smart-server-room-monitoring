@@ -79,8 +79,8 @@ n(n-1)/2: 3 för tre personer, 6 för fyra, 10 för fem.
 **Frågor.**
 
 - Vad sparade AI tid på, och vad tog extra tid (granskning, rättning)?
-- Vilka fel gjorde AI som gruppen hittade? Se exemplen i
-  [17-ai-anvandning.md](17-ai-anvandning.md).
+- Vilka fel gjorde AI som gruppen hittade? Se avvikelserna i
+  [12-testprotokoll.md](12-testprotokoll.md).
 - Hur visar man sin egen kunskap när ett verktyg har skrivit stora delar av koden?
 - Vad bör ett företag tänka på innan AI-genererad kod går i drift?
 

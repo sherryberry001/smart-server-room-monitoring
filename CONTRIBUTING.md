@@ -1,8 +1,7 @@
 # Arbetssätt i repot
 
 Det här beskriver hur gruppen arbetar med koden. Reglerna gäller från sprint 1.
-Det som finns i repot före kursstart är prototyp och förberedelse, se
-[docs/17-ai-anvandning.md](docs/17-ai-anvandning.md).
+Det som finns i repot före kursstart är prototyp och förberedelse.
 
 ## Flöde
 

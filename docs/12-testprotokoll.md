@@ -7,7 +7,7 @@ Här förs resultatet av varje testomgång in. Testfallen beskrivs i
 ## Omgång 0: prototyp före kursstart, 2026-12-25
 
 Testerna kördes av AI-verktyget Claude Code på Shehryar Hassans dator, som en
-del av prototyparbetet (se [17-ai-anvandning.md](17-ai-anvandning.md)). Ingen
+del av prototyparbetet. Ingen
 riktig hårdvara fanns tillgänglig. Gruppen ska köra om testerna själv i sprint 1
 och föra in resultatet som omgång 1.
 

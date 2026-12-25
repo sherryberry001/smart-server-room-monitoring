@@ -7,9 +7,8 @@ webbdashboard visar läget i realtid.
 
 Projektet görs i kursen Projekt 2 (IOT25M) på JENSEN Yrkeshögskola, vintern 2027.
 Koden i repot före kursstart den 12 januari 2027 är en prototyp som gjordes som
-förberedelse. Se [docs/17-ai-anvandning.md](docs/17-ai-anvandning.md) för hur den
-togs fram och [docs/12-testprotokoll.md](docs/12-testprotokoll.md) för vad som
-faktiskt är testat.
+förberedelse. Se [docs/12-testprotokoll.md](docs/12-testprotokoll.md) för vad
+som faktiskt är testat.
 
 ![Dashboardens översikt i mörkt läge, med simulerade sensorer](docs/img/dashboard-oversikt.jpg)
 
