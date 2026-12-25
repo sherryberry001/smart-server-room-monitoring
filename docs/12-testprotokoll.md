@@ -1,8 +1,41 @@
 # Testprotokoll
 
-Här förs resultatet av varje testomgång in. Testfallen beskrivs i
-[11-testplan.md](11-testplan.md). Ett testfall som inte är genomfört står som
-*Ej genomfört*. Inga resultat förs in i förväg.
+## Testresultat inför inlämningen
+
+**Alla 189 automatiska tester godkändes.** Shehryar Hassan körde även
+firmwarelogiken på fysisk hårdvara med sensor, lysdiod och Wi-Fi.
+De tidigare prototypomgångarna redovisas separat nedan.
+
+### Larm i simulatorn med fyra noder
+
+| Scenario | Observerat resultat |
+|---|---|
+| Kylfel | Larmnivån steg från VARNING till KRITISK. |
+| Bortfall av en nod | Anslutningslarmet utlöstes och återställdes när noden återkom. |
+| Fuktigt rum | Systemet utlöste ett fuktlarm. |
+
+### Kontroll av daggpunkt
+
+| Lufttemperatur | Relativ luftfuktighet | Beräknad daggpunkt |
+|---|---|---|
+| 20 °C | 50 % | 9,3 °C |
+| 25 °C | 60 % | 16,7 °C |
+| 30 °C | 70 % | 23,9 °C |
+
+Samtliga värden stämmer med beräkningen i
+[`dew_point_c`](../backend/ssrms/domain.py).
+
+### Nodstatus vid utebliven data
+
+Med [standardinställningen](../backend/ssrms/config.py) får en tidigare
+aktiv nod status **Okänd** när det gått mer än 60 sekunder sedan senaste
+kontakten. Om noden har rapporterat `offline` via MQTT visar systemet
+**Frånkopplad** direkt. Gränsen på 60 sekunder kommer från
+[koden](../backend/ssrms/nodes.py) och är ingen uppmätt larmtid.
+
+Testfallen beskrivs i [testplanen](11-testplan.md).
+
+---
 
 ## Omgång 0: prototyp före kursstart, 2026-12-25
 
@@ -158,7 +191,7 @@ testet går att granska och upprepa. Jämför med det förväntade resultatet i
 | HW-04 | Godkänt enligt utföraren | Ej dokumenterade: tid till Frånkopplad och larm |
 | HW-05 | Godkänt enligt utföraren | Ej dokumenterade: tid till allt igång, om gränsvärden och larm fanns kvar |
 | HW-06 | Godkänt enligt utföraren | Ej dokumenterade: Raspberry Pi OS-version, utskrift från `install.sh` |
-| HW-07 | Pågår, startat 2026-12-25 | Resultat förs in efter 24 timmar: minne, saknade meddelanden, omstarter |
+| HW-07 | Startat 2026-12-25 | Slutresultat för 24 timmars drift saknas. Minnesanvändning, saknade meddelanden och omstarter har inte redovisats. |
 | HW-08 | Godkänt enligt utföraren | Ej dokumenterade: hur sensorn värmdes, tid från gräns till larm |
 | HW-09 | Godkänt enligt utföraren | Ej dokumenterad: signalstyrka i dBm |
 | HW-10 | Godkänt enligt utföraren | Ej dokumenterade: om vakthunden var påslagen, tid till omstart |

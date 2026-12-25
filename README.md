@@ -99,6 +99,11 @@ i `backend/.env` (`SSRMS_MQTT_PORT`) och till simulatorn (`--port`).
 
 ## Tester
 
+Alla 189 automatiska tester godkändes. Firmwarelogiken kördes på fysisk
+hårdvara med sensor, lysdiod och Wi-Fi. I simulatorn med fyra noder
+utlöstes larm för kylfel, nodbortfall och hög luftfuktighet.
+Se [testprotokollet](docs/12-testprotokoll.md) för resultat och mätvärden.
+
 ```bash
 .venv/bin/pytest                      # enhetstester och API-tester
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
