@@ -100,6 +100,32 @@ Gjorda i Chrome mot backend på den egna datorn, med `simulate.py --nodes 3`
 
 ---
 
+## Omgång H1: hårdvara, 2026-12-25
+
+| Datum | Utförd av | Hårdvara | Commit |
+|---|---|---|---|
+| 2026-12-25 | Shehryar Hassan | Ej dokumenterad (sensortyp, lysdiod, Raspberry Pi OS-version) | Ej angiven |
+
+Resultaten nedan är utförarens egen bedömning. Mätvärden och tider är inte
+dokumenterade än. Fyll i dem i kolumnen *Mätvärden och iakttagelser*, så att
+testet går att granska och upprepa. Jämför med det förväntade resultatet i
+[11-testplan.md](11-testplan.md#hårdvarutester).
+
+| Id | Resultat | Mätvärden och iakttagelser |
+|---|---|---|
+| HW-01 | Godkänt enligt utföraren | Ej dokumenterade: nodens värden mot referenstermometer, mättid |
+| HW-02 | Godkänt enligt utföraren | Ej dokumenterade: färger som syntes, tid till lila vid sensorfel |
+| HW-03 | Godkänt enligt utföraren | Ej dokumenterade: hur länge Wi-Fi var av, tid till Online |
+| HW-04 | Godkänt enligt utföraren | Ej dokumenterade: tid till Frånkopplad och larm |
+| HW-05 | Godkänt enligt utföraren | Ej dokumenterade: tid till allt igång, om gränsvärden och larm fanns kvar |
+| HW-06 | Godkänt enligt utföraren | Ej dokumenterade: Raspberry Pi OS-version, utskrift från `install.sh` |
+| HW-07 | Pågår, startat 2026-12-25 | Resultat förs in efter 24 timmar: minne, saknade meddelanden, omstarter |
+| HW-08 | Godkänt enligt utföraren | Ej dokumenterade: hur sensorn värmdes, tid från gräns till larm |
+| HW-09 | Godkänt enligt utföraren | Ej dokumenterad: signalstyrka i dBm |
+| HW-10 | Godkänt enligt utföraren | Ej dokumenterade: om vakthunden var påslagen, tid till omstart |
+
+---
+
 ## Omgång 1: sprint 1
 
 | Datum | Utförd av | Miljö | Commit |
