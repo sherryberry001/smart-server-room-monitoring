@@ -52,3 +52,11 @@ def test_simulerad_payload_godkänns_och_märks_av_servern():
     assert reading.temp_c == 23.0
     error = parse_telemetry("sim-01", build_payload(Sample(23.0, 41.0, sensor_ok=False), 4, 20), 0)
     assert error.sensor_ok is False and error.simulated is True
+
+
+def test_klient_id_är_unikt_per_anslutning():
+    from simulate import client_id_for
+
+    first, second = client_id_for("sim-01"), client_id_for("sim-01")
+    assert first != second
+    assert first.startswith("sim-01-")

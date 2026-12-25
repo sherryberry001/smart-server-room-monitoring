@@ -163,3 +163,40 @@ def test_simulatorn_via_broker_märks_som_simulerad(backend, root):
     finally:
         node.stop()
         clear_retained(root, "sim-01")
+
+
+def test_två_simulatorer_med_samma_nod_id_stör_inte_varandra(root):
+    """Regressionstest för avvikelse A-02 i testprotokollet.
+
+    Med samma klient-id kopplar brokern bort den första klienten när den
+    andra ansluter, och den första nodens Last Will publiceras.
+    """
+    from simulate import SimNode
+
+    def args(topic_root):
+        return Namespace(
+            topic_root=topic_root, host=HOST, port=PORT, password=None, username=None, tls=False, ca_file=None
+        )
+
+    statuses = []
+    watcher = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    watcher.on_message = lambda c, u, msg: statuses.append(msg.payload)
+    watcher.connect(HOST, PORT)
+    watcher.loop_start()
+    watcher.subscribe(f"{root}/sim-01/status", qos=1)
+    first = SimNode("sim-01", "normal", args(root))
+    second = SimNode("sim-01", "normal", args(f"{root}-b"))
+    try:
+        time.sleep(0.3)
+        first.connect()
+        wait_for(lambda: b"online" in statuses, message="första simulatorn anslöt inte")
+        second.connect()
+        time.sleep(1.5)
+        assert b"offline" not in statuses, "den första simulatorn kopplades bort av den andra"
+    finally:
+        first.stop()
+        second.stop()
+        watcher.disconnect()
+        watcher.loop_stop()
+        clear_retained(root, "sim-01")
+        clear_retained(f"{root}-b", "sim-01")

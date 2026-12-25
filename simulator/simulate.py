@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import os
 import random
+import secrets
 import signal
 import sys
 import time
@@ -25,6 +26,17 @@ import paho.mqtt.client as mqtt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scenarios import SCENARIOS, Sample, build_payload, sample, scenario_for  # noqa: E402
+
+
+def client_id_for(node_id: str) -> str:
+    """Unikt klient-id per anslutning.
+
+    Brokern kopplar bort en klient när en annan ansluter med samma id. Om
+    simulatorn använde bara nod-id:t skulle två simulatorer, eller ett
+    test och en simulator som redan kör, sparka ut varandra och utlösa
+    varandras Last Will. Behörigheten styrs av användarnamnet, inte av id:t.
+    """
+    return f"{node_id}-{secrets.token_hex(3)}"
 
 
 @dataclass
@@ -41,7 +53,9 @@ class SimNode:
         return f"{self.args.topic_root}/{self.node_id}"
 
     def connect(self) -> None:
-        client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=self.node_id, protocol=mqtt.MQTTv311)
+        client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2, client_id=client_id_for(self.node_id), protocol=mqtt.MQTTv311
+        )
         if self.args.password:
             # Varje simulerad nod loggar in som sitt eget nod-id, precis som
             # en riktig nod. Då fungerar brokerns ACL även för simulatorn.
