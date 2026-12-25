@@ -127,7 +127,7 @@ push och pull request.
 | [Intressentanalys](docs/03-intressentanalys.md) | [Riskanalys](docs/09-riskanalys.md) | [Installationsguide](docs/13-installationsguide.md) |
 | [Kravspecifikation](docs/04-kravspecifikation.md) | [Tekniska designbeslut](docs/10-tekniska-designbeslut.md) | [Driftsättningsguide](docs/14-driftsattningsguide.md) |
 | [Produktbacklog](docs/05-produktbacklog.md) | [Spårbarhet](docs/18-sparbarhet.md) | [Felsökningsguide](docs/15-felsokningsguide.md) |
-| [User stories](docs/06-user-stories.md) | [AI-användning](docs/17-ai-anvandning.md) | [Överlämning](docs/16-overlamning.md) |
+| [User stories](docs/06-user-stories.md) | | [Överlämning](docs/16-overlamning.md) |
 | [Sprintar](docs/sprintar/) | [Reflektionsunderlag](docs/19-reflektionsunderlag.md) | [Mallar](docs/mallar/) |
 
 Arbetssätt, grenar och commit-meddelanden: [CONTRIBUTING.md](CONTRIBUTING.md).
