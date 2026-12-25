@@ -15,12 +15,17 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORK="$(mktemp -d)"
 NAME=ssrms-acl-test
 
+# Mosquitto körs som en egen användare i behållaren och måste kunna läsa
+# katalogen och filerna. På Linux ägs passwd av root eftersom den skapas i
+# behållaren, så rättigheterna sätts där.
+chmod 755 "$WORK"
 cp "$REPO/deployment/mosquitto/acl" "$WORK/acl"
+chmod 644 "$WORK/acl"
 docker run --rm -v "$WORK":/x eclipse-mosquitto:2 sh -c '
   mosquitto_passwd -b -c /x/passwd ssrms-backend test-backend-pw &&
   mosquitto_passwd -b /x/passwd rack-01 test-rack01-pw &&
-  mosquitto_passwd -b /x/passwd rack-02 test-rack02-pw'
-chmod 644 "$WORK/passwd" "$WORK/acl"
+  mosquitto_passwd -b /x/passwd rack-02 test-rack02-pw &&
+  chmod 644 /x/passwd'
 
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --rm --name "$NAME" -p "$PORT:1883" \
