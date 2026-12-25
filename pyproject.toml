@@ -1,0 +1,36 @@
+# Verktygskonfiguration för hela repot. Backend installeras inte som paket,
+# den körs med "python -m ssrms" från katalogen backend/ (se docs/13-installationsguide.md).
+
+[project]
+name = "smart-server-room-monitoring"
+version = "0.1.0"
+description = "IoT-övervakning av serverrum: Pico 2 W, MQTT, Raspberry Pi Zero 2 W"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["backend", "simulator", "firmware/lib", "tests"]
+markers = [
+    "integration: kräver en körande MQTT-broker (sätt SSRMS_TEST_MQTT_HOST)",
+]
+addopts = "-ra"
+filterwarnings = [
+    # Starlette rekommenderar httpx2 för testklienten. httpx fungerar fortfarande.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "BLE"]
+# B008: FastAPI använder Depends() som standardvärde, det är ramverkets mönster.
+# UP042: NodeState ärver str och Enum med flit, så att värdet blir en vanlig sträng i JSON.
+ignore = ["UP007", "UP045", "B008", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Firmware körs i MicroPython som saknar modulen typing och nyare syntax.
+# umqtt kastar en egen MQTTException, därför fångas Exception med flit.
+"firmware/**" = ["UP", "B", "BLE001"]

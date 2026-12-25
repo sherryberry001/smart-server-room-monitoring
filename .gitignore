@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+test-results.xml
+
+# Lokala databaser och loggar
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Hemligheter. Riktiga värden ligger bara lokalt eller på servern.
+.env
+*.env
+!*.env.example
+firmware/node_secrets.py
+deployment/mosquitto/passwd
+deployment/mosquitto/*.key
+deployment/mosquitto/*.pem
+deployment/mosquitto/*.crt
+
+# Editor och OS
+.DS_Store
+.vscode/
+.idea/
